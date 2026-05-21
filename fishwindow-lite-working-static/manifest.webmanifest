@@ -1,0 +1,12 @@
+{
+  "name": "FishWindow Lite",
+  "short_name": "FishWindow",
+  "description": "A simple fishing planning PWA with map, GPS, weather-based bite scoring, saved spots, and catch logging.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06283D",
+  "theme_color": "#06283D",
+  "orientation": "portrait",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

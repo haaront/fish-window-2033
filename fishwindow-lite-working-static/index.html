@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#06283D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FishWindow" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Simple fishing planning app with GPS, map, weather-based bite score, saved spots, and catch log." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <title>FishWindow Lite</title>
+</head>
+<body>
+  <noscript><div class="noscript">FishWindow needs JavaScript enabled.</div></noscript>
+  <div class="app">
+    <header class="hero">
+      <div class="brand">
+        <img src="./icon.svg" alt="FishWindow icon" />
+        <div><h1>FishWindow Lite</h1><p>Simple. Stable. Private. Pick water, check bite windows, save spots.</p></div>
+      </div>
+      <div class="hero-actions"><button id="locateBtn" class="primary">Use my location</button><button id="installHelpBtn" class="secondary">Install help</button></div>
+    </header>
+    <section id="status" class="status">Tap <b>Use my location</b>, or search a town/body of water, then click the map to save a fishing spot.</section>
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab active" data-tab="plan">Plan</button><button class="tab" data-tab="map">Map</button><button class="tab" data-tab="spots">Saved Spots</button><button class="tab" data-tab="log">Catch Log</button><button class="tab" data-tab="about">About</button>
+    </nav>
+    <main>
+      <section id="plan" class="tab-panel active">
+        <div class="grid top-grid">
+          <article class="card score-card"><div><span class="eyebrow">Current Bite Score</span><h2 id="scoreTitle">Ready when you are</h2><p id="scoreSummary">Load your location or select a map spot to get a weather-based fishing recommendation.</p><div class="badges"><span id="bestWindowBadge" class="badge">Best window: —</span><span id="targetBadge" class="badge">Target: Any</span><span id="weatherBadge" class="badge">Weather: —</span></div></div><div class="score-ring"><strong id="biteScore">--</strong><span>/100</span></div></article>
+          <article class="card"><span class="eyebrow">Conditions</span><div class="metrics"><div><span>Temp</span><b id="tempMetric">—</b></div><div><span>Wind</span><b id="windMetric">—</b></div><div><span>Clouds</span><b id="cloudMetric">—</b></div><div><span>Rain</span><b id="rainMetric">—</b></div></div></article>
+        </div>
+        <div class="grid main-grid">
+          <article class="card"><h3>Set up this fishing plan</h3><div class="form-grid"><label>Water type<select id="waterType"><option>Pond</option><option>Lake</option><option>Reservoir</option><option>River / Stream</option><option>Saltwater / Bay</option><option>Unknown</option></select></label><label>Target species<select id="targetSpecies"><option>Any</option><option>Bass</option><option>Bluegill / Panfish</option><option>Crappie</option><option>Trout</option><option>Catfish</option><option>Pickerel / Pike</option><option>Striped Bass</option><option>Flounder</option></select></label><label>Fishing style<select id="fishingStyle"><option>Bank / shore</option><option>Kayak</option><option>Boat</option><option>Wading</option><option>Pier / jetty</option></select></label><label>Time available<select id="timeAvailable"><option>Any time today</option><option>Morning</option><option>Midday</option><option>Evening</option><option>Night</option></select></label></div><button id="recalculateBtn" class="primary full">Update recommendation</button></article>
+          <article class="card"><h3>Recommended approach</h3><div id="recommendation" class="recommendation"><p>Load your location or click on the map to start.</p></div></article>
+        </div>
+        <article class="card"><h3>Hourly activity</h3><div id="hourlyList" class="hourly-list"></div></article>
+      </section>
+      <section id="map" class="tab-panel"><div class="card map-tools"><div class="search-row"><input id="placeSearch" type="search" placeholder="Search town, lake, pond, river, or address..." /><button id="searchPlaceBtn" class="primary">Search</button></div><p class="hint">This version avoids fragile automatic water-body APIs. Use the map visually, click a body of water or fishing access area, and save your own spot.</p></div><div class="card map-card"><div id="map"></div></div></section>
+      <section id="spots" class="tab-panel"><div class="section-head"><h2>Saved Spots</h2><button id="exportBtn" class="secondary">Export data</button></div><div id="spotsList" class="list"></div></section>
+      <section id="log" class="tab-panel"><div class="card"><h3>Add catch</h3><div class="form-grid"><label>Species <input id="catchSpecies" placeholder="Largemouth bass" /></label><label>Spot <input id="catchSpot" placeholder="Saved spot or water name" /></label><label>Length <input id="catchLength" placeholder="Optional" /></label><label>Notes <input id="catchNotes" placeholder="Bait, depth, weather, etc." /></label></div><button id="addCatchBtn" class="primary full">Add catch</button></div><div id="catchList" class="list"></div></section>
+      <section id="about" class="tab-panel"><div class="card about"><h2>About FishWindow Lite</h2><p>This version was rebuilt from scratch to be stable. It avoids serverless routes, build errors, and fragile automatic water-body searches. It uses your location, a map, optional place search, weather data, and your saved spots.</p><h3>Important</h3><p>FishWindow is a planning tool. It does not confirm public access, legal fishing permission, water quality, license requirements, seasons, size limits, bag limits, or exact fish populations. Always verify local rules before fishing.</p><h3>Install on phone</h3><p>Open the site in Safari or Chrome, use the share/menu button, and choose <b>Add to Home Screen</b>.</p><h3>Privacy</h3><p>Your spots and catch log are stored locally in your browser. Export your data if you want a backup.</p></div></section>
+    </main>
+  </div>
+  <div id="spotModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><h2>Save fishing spot</h2><p id="modalCoords" class="hint"></p><label>Spot name <input id="spotName" placeholder="North cove, bridge bend, dock line..." /></label><label>Water type<select id="spotWaterType"><option>Pond</option><option>Lake</option><option>Reservoir</option><option>River / Stream</option><option>Saltwater / Bay</option><option>Unknown</option></select></label><label>Notes <textarea id="spotNotes" placeholder="Structure, access, bait, depth, parking, etc."></textarea></label><div class="modal-actions"><button id="cancelSpotBtn" class="secondary">Cancel</button><button id="saveSpotBtn" class="primary">Save spot</button></div></div></div>
+  <div id="installModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><h2>Install FishWindow</h2><p><b>iPhone:</b> Open in Safari → Share → Add to Home Screen.</p><p><b>Android:</b> Open in Chrome → menu → Add to Home screen / Install app.</p><div class="modal-actions"><button id="closeInstallBtn" class="primary">Got it</button></div></div></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
